@@ -28,7 +28,7 @@ h2::after{content:"";display:block;width:64px;height:3px;background:var(--gold);
 .centro{text-align:center;margin-left:auto;margin-right:auto}
 h2.centro::after{margin-left:auto;margin-right:auto}
 .step,.step h3,.step p,.step .n{text-align:center}
-#pg-inicio .grid-cards .card p{text-align:justify}
+#pg-inicio .grid-cards .card,#pg-inicio .grid-cards .card h3,#pg-inicio .grid-cards .card p,#pg-inicio .grid-cards .card a{text-align:center}
 #pg-tecnica p,#pg-tecnica li,#pg-tecnica td,#pg-tecnica th{text-align:justify}
 h3{font-size:1.2rem}
 a{color:var(--teal)}
@@ -75,6 +75,9 @@ section.page{display:none;padding:34px 0 56px}
 section.page.active{display:block}
 .sec-head{margin-bottom:18px}
 .sec-head p{max-width:70ch;color:var(--ink-soft)}
+#pg-ferramentas .sec-head p{max-width:none;text-align:justify}
+#pg-loja .sec-head p{max-width:70ch;margin-left:auto;margin-right:auto;text-align:center}
+#pg-loja .aviso{text-align:center}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
 .step{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:16px}
 .step .n{font-family:Georgia,serif;font-size:1.5rem;color:var(--gold);display:block}
@@ -103,9 +106,9 @@ input[type="search"],input[type="text"],input[type="number"],select,textarea{fon
 input[type="search"]{flex:1;min-width:220px}
 .tec-group{margin:26px 0 8px}
 .tec-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.tec-item{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:16px}
+.tec-item{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:16px;text-align:center}
 .tec-item h3{font-size:1.05rem;margin:0 0 6px;color:var(--teal)}
-.tec-item a{display:block;font-weight:700;text-decoration:none}
+.tec-item a{display:block;font-weight:700;text-decoration:none;text-align:center}
 .tec-item a:hover{text-decoration:underline}
 article.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
 article.doc h3{margin-top:26px;color:var(--teal);font-family:Verdana,sans-serif;font-size:1.12rem}
@@ -161,18 +164,19 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:.9em
 .prod-card .pc-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1} .prod-card .pc-desc{color:var(--ink-soft);font-size:.95rem;line-height:1.5;margin:0}
 .prod-card h3{margin:0;font-size:1.12rem;line-height:1.3;text-align:center}
 .price{font-family:Georgia,serif;font-size:1.35rem;color:var(--teal)}
+.prod-card .price{text-align:center}
 @media (prefers-color-scheme: dark){ .price{color:#9fd4cd} }
 .price small{font-size:.8rem;font-family:Verdana,sans-serif;color:var(--gold-dark);font-weight:700}
 .prod-card .btn{margin-top:auto;display:block;text-align:center} .prod-card .price,#pg-produto .price{color:var(--gold-dark);font-weight:700} @media (prefers-color-scheme: dark){ .prod-card .price,#pg-produto .price{color:var(--gold)} }
 .aviso{background:var(--surface2);border:1px solid var(--gold);border-radius:10px;padding:14px 16px;font-weight:700;margin:18px 0}
 .prod-detail-img{width:100%;max-width:340px;height:auto;border-radius:12px;display:block;margin-bottom:18px} .prod-top{display:flex;gap:26px;align-items:flex-start;margin-bottom:6px} .prod-top .prod-detail-img{flex:0 0 300px;margin-bottom:0;box-shadow:0 4px 16px rgba(0,0,0,.12)} .prod-top h1{line-height:1.2} @media (max-width:640px){ .prod-top{flex-direction:column;gap:16px} .prod-top .prod-detail-img{flex:none;width:100%;max-width:340px} }
-.prod-fotos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.prod-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:18px}
 .prod-fotos figure{margin:0}
 .prod-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
 .prod-fotos figcaption{font-size:.85rem;color:var(--ink-soft);margin-top:6px}
 .tool-links button{display:flex;align-items:center;gap:8px}
 .tool-links button svg{flex:0 0 18px;width:18px;height:18px;color:var(--teal)}
-.tec-item h3{display:flex;align-items:flex-start;gap:8px}
+.tec-item h3{display:flex;align-items:flex-start;justify-content:center;gap:8px}
 .tec-item h3 svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;color:var(--teal)}
 @media (prefers-color-scheme: dark){ h2,.tec-item h3{color:#9fd4cd} .tool-links button svg,.tec-item h3 svg{color:#9fd4cd} } .doc table{width:100%;border-collapse:collapse;margin:12px 0} .doc td,.doc th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} .doc tr:first-child td{font-weight:700;background:var(--surface2)} .tablewrap{overflow-x:auto}
 /* ---------- loja: texto justificado ---------- */
@@ -260,8 +264,8 @@ footer a{color:#d7e4e2}
     <p class="centro" style="max-width:70ch;color:var(--ink-soft)">Responda ao seletor de metodologia: algumas perguntas sobre o seu objetivo e ele indica a técnica mais adequada ao caso.</p>
     <div class="quiz" id="quiz-home"></div>
 
-    <h2>As 52 técnicas</h2>
-    <p style="max-width:70ch;color:var(--ink-soft)">Cada técnica tem página completa: conceito, objetivos, quando usar, vantagens e limitações, passo a passo, indicadores, exemplo ilustrativo, análise dos resultados, amostragem, planejamento, referências e um questionário editável.</p>
+    <h2 class="centro">As 52 técnicas</h2>
+    <p class="centro" style="max-width:70ch;color:var(--ink-soft)">Cada técnica tem página completa: conceito, objetivos, quando usar, vantagens e limitações, passo a passo, indicadores, exemplo ilustrativo, análise dos resultados, amostragem, planejamento, referências e um questionário editável.</p>
     <div class="grid-cards">
       <div class="card"><span class="tag">16 técnicas</span><h3>Quantitativas</h3><p>Satisfação, NPS, CSAT, CES, demanda, preços, clima organizacional, viabilidade e outras medições com questionário e estatística.</p><a class="more" href="#tecnicas">Ver as técnicas quantitativas →</a></div>
       <div class="card"><span class="tag">13 técnicas</span><h3>Qualitativas</h3><p>Grupo focal, entrevista em profundidade, etnografia, cliente oculto, história de vida, método Delphi e outras abordagens de profundidade.</p><a class="more" href="#tecnicas">Ver as técnicas qualitativas →</a></div>
@@ -433,6 +437,61 @@ var ICONS = {
   'Inteligência de mercado e pesquisa digital': svgIcon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>')
 };
 function icone(nome){ return ICONS[nome] || ICONS['Outras ferramentas']; }
+var ICONES_TEC = {
+  'analise-de-dados-digitais': svgIcon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+  'analise-de-jornada-do-cliente': svgIcon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'),
+  'analise-de-sentimentos': svgIcon('<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>'),
+  'analise-de-tendencias': svgIcon('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
+  'associacao-de-palavras': svgIcon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+  'benchmarking': svgIcon('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+  'cliente-oculto': svgIcon('<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>'),
+  'conjoint-analysis': svgIcon('<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'),
+  'desk-research': svgIcon('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+  'diario-de-consumo': svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>'),
+  'entrevista-em-profundidade': svgIcon('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'),
+  'entrevista-semiestruturada': svgIcon('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
+  'etnografia': svgIcon('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'),
+  'eye-tracking': svgIcon('<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>'),
+  'gabor-granger': svgIcon('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
+  'geomarketing': svgIcon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+  'grupo-focal': svgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  'historia-de-vida': svgIcon('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+  'inteligencia-competitiva': svgIcon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  'mapeamento-de-cadeia-produtiva': svgIcon('<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
+  'maxdiff': svgIcon('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'),
+  'metodo-delphi': svgIcon('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),
+  'netnografia': svgIcon('<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>'),
+  'observacao-nao-participante': svgIcon('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
+  'observacao-participante': svgIcon('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>'),
+  'pesquisa-ces': svgIcon('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  'pesquisa-csat': svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+  'pesquisa-de-avaliacao-de-eventos': svgIcon('<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+  'pesquisa-de-clima-organizacional': svgIcon('<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'),
+  'pesquisa-de-comportamento-do-consumidor': svgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  'pesquisa-de-demanda': svgIcon('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'),
+  'pesquisa-de-imagem-e-marca': svgIcon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
+  'pesquisa-de-intencao-de-compra': svgIcon('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'),
+  'pesquisa-de-maturidade-digital': svgIcon('<rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>'),
+  'pesquisa-de-mercado': svgIcon('<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>'),
+  'pesquisa-de-opiniao-publica': svgIcon('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
+  'pesquisa-de-perfil-socioeconomico': svgIcon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  'pesquisa-de-ponto-comercial': svgIcon('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'),
+  'pesquisa-de-precos': svgIcon('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>'),
+  'pesquisa-de-satisfacao': svgIcon('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>'),
+  'pesquisa-de-viabilidade-comercial': svgIcon('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'),
+  'pesquisa-nps': svgIcon('<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'),
+  'social-listening': svgIcon('<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>'),
+  'tecnicas-projetivas': svgIcon('<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'),
+  'teste-a-b': svgIcon('<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'),
+  'teste-de-comunicacao': svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'),
+  'teste-de-conceito': svgIcon('<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>'),
+  'teste-de-embalagem': svgIcon('<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'),
+  'teste-de-produto': svgIcon('<path d="M16.5 9.4L7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'),
+  'teste-de-usabilidade': svgIcon('<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'),
+  'teste-sensorial': svgIcon('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'),
+  'van-westendorp': svgIcon('<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'),
+};
+function iconeTec(slug, tipo){ return ICONES_TEC[slug] || icone(tipo); }
 /* ---------- técnicas ---------- */
 (function(){
   var host = document.getElementById('tec-groups');
@@ -443,7 +502,7 @@ function icone(nome){ return ICONS[nome] || ICONS['Outras ferramentas']; }
   });
   tecnicas.forEach(function(t){
     var item=document.createElement('div'); item.className='tec-item'; item.setAttribute('data-nome', norm(t.nome));
-    item.innerHTML = '<h3>'+icone(t.tipo)+'<span>'+esc(t.nome)+'</span></h3><span class="tag">'+esc(t.tipo)+'</span><a href="#tecnica/'+t.slug+'">Abrir a página completa →</a>';
+    item.innerHTML = '<h3>'+iconeTec(t.slug,t.tipo)+'<span>'+esc(t.nome)+'</span></h3><span class="tag">'+esc(t.tipo)+'</span><a href="#tecnica/'+t.slug+'">Abrir a página completa →</a>';
     list.appendChild(item);
   });
   document.getElementById('tec-search').addEventListener('input', function(){
@@ -558,26 +617,22 @@ function renderTecnica(slug){
 })();
 function fotosProduto(id){
   var mapa = {
-    '1': [['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Respondendo o questionário'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Tabulando os resultados']],
-    '2': [['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados']],
-    '3': [['foto-grupo-focal.jpg','Sessão de grupo focal com participantes em roda','Grupo focal'],['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista']],
-    '4': [['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados']],
-    '5': [['foto-grupo-focal.jpg','Sessão de grupo focal com participantes em roda','Grupo focal'],['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online']],
-    '6': [['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados']],
-    '7': [['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados'],['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista']],
-    '8': [['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados'],['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista']],
-    '9': [['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados'],['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online']],
-    '10': [['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados']],
-    '11': [['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online'],['foto-grupo-focal.jpg','Sessão de grupo focal com participantes em roda','Grupo focal']],
-    '12': [['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online'],['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista']],
-    '13': [['foto-entrevista.jpg','Pesquisadora com prancheta entrevistando um homem','Entrevista'],['foto-grupo-focal.jpg','Sessão de grupo focal com participantes em roda','Grupo focal'],['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados'],['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online']],
-    '14': [['foto-analise-dados.jpg','Painel de análise de dados em tablet e celular','Análise dos dados'],['foto-questionario.jpg','Pessoa preenchendo um questionário no notebook','Questionário online']]
+    '1': [['foto-prod-01.jpg','Pessoa preenchendo um questionário no notebook','Questionário online']],
+    '2': [['foto-prod-02.jpg','Cliente sorrindo com tablet no balcão de atendimento','Pesquisa de satisfação']],
+    '3': [['foto-prod-03.jpg','Grupo em roda de conversa com moderador','Grupo focal']],
+    '4': [['foto-prod-04.jpg','Comprador observando produtos nas prateleiras','Cliente oculto']],
+    '5': [['foto-prod-05.jpg','Pessoa testando um protótipo de produto','Teste de conceito']],
+    '6': [['foto-prod-06.jpg','Fachada de loja em rua comercial','Ponto comercial']],
+    '7': [['foto-prod-07.jpg','Equipe analisando gráficos em sala de reunião','Inteligência de mercado']],
+    '8': [['foto-prod-08.jpg','Mãos segurando tablet com mapa e marcadores','Geomarketing']],
+    '9': [['foto-prod-09.jpg','Pessoa comparando preços em prateleira de supermercado','Pesquisa de preços']],
+    '10': [['foto-prod-10.jpg','Galpão com caixas e caminhão sendo carregado','Cadeia produtiva']],
+    '11': [['foto-prod-11.jpg','Pilha de folhas de questionário e prancheta','Banco de perguntas']],
+    '12': [['foto-prod-12.jpg','Estante com pastas e documentos organizados','Biblioteca de questionários']],
+    '13': [['foto-prod-13.jpg','Livro aberto com gráficos sobre mesa de estudo','Manual de pesquisa de mercado']],
+    '14': [['foto-prod-14.jpg','Monitor com painéis de negócio coloridos','Dashboards']]
   };
-  var lista = mapa[String(id)] || [];
-  if(!lista.length) return '';
-  var html = '<div class="prod-fotos">';
-  lista.forEach(function(f){ html += '<figure><img src="assets/'+f[0]+'" alt="'+f[1]+'"><figcaption>'+f[2]+'</figcaption></figure>'; });
-  return html + '</div>';
+  return mapa[id] || [];
 }
 function renderProduto(id){
   var p=null; PRODUTOS.forEach(function(x){ if(String(x.id)===String(id)) p=x; });
