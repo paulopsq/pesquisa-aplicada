@@ -154,7 +154,11 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:.9em
 .price small{font-size:.8rem;font-family:Verdana,sans-serif;color:var(--gold-dark);font-weight:700}
 .prod-card .btn{margin-top:auto;display:block;text-align:center} .prod-card .price,#pg-produto .price{color:var(--gold-dark);font-weight:700} @media (prefers-color-scheme: dark){ .prod-card .price,#pg-produto .price{color:var(--gold)} }
 .aviso{background:var(--surface2);border:1px solid var(--gold);border-radius:10px;padding:14px 16px;font-weight:700;margin:18px 0}
-.prod-detail-img{width:100%;max-width:340px;height:auto;border-radius:12px;display:block;margin-bottom:18px} .prod-top{display:flex;gap:26px;align-items:flex-start;margin-bottom:6px} .prod-top .prod-detail-img{flex:0 0 300px;margin-bottom:0;box-shadow:0 4px 16px rgba(0,0,0,.12)} .prod-top h1{line-height:1.2} @media (max-width:640px){ .prod-top{flex-direction:column;gap:16px} .prod-top .prod-detail-img{flex:none;width:100%;max-width:340px} } .doc table{width:100%;border-collapse:collapse;margin:12px 0} .doc td,.doc th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} .doc tr:first-child td{font-weight:700;background:var(--surface2)} .tablewrap{overflow-x:auto}
+.prod-detail-img{width:100%;max-width:340px;height:auto;border-radius:12px;display:block;margin-bottom:18px} .prod-top{display:flex;gap:26px;align-items:flex-start;margin-bottom:6px} .prod-top .prod-detail-img{flex:0 0 300px;margin-bottom:0;box-shadow:0 4px 16px rgba(0,0,0,.12)} .prod-top h1{line-height:1.2} @media (max-width:640px){ .prod-top{flex-direction:column;gap:16px} .prod-top .prod-detail-img{flex:none;width:100%;max-width:340px} }
+.prod-fotos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.prod-fotos figure{margin:0}
+.prod-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.prod-fotos figcaption{font-size:.85rem;color:var(--ink-soft);margin-top:6px} .doc table{width:100%;border-collapse:collapse;margin:12px 0} .doc td,.doc th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} .doc tr:first-child td{font-weight:700;background:var(--surface2)} .tablewrap{overflow-x:auto}
 /* ---------- loja: texto justificado ---------- */
 #pg-loja p{text-align:justify}
 #pg-produto p,#pg-produto li{text-align:justify}
@@ -518,7 +522,7 @@ function renderProduto(id){
   if(!p || !p.detalhe){ location.hash='#loja'; return; }
   document.getElementById('prod-body').innerHTML =
     '<div class="prod-top"><img class="prod-detail-img" src="assets/'+p.capa+'" alt="Capa do produto '+esc(p.nome)+'">'+'<div><h1>'+esc(p.nome)+'</h1><p class="price" style="font-size:1.6rem">'+fmtR(p.preco)+'</p>'+
-    '<p style="max-width:70ch">'+esc(p.desc)+'</p></div></div>'+
+    '<p style="max-width:70ch">'+esc(p.desc)+'</p>'+(String(p.id)==='1' ? '<div class="prod-fotos"><figure><img src="assets/foto-questionario.jpg" alt="Pessoa preenchendo um questionário no notebook"><figcaption>Respondendo o questionário</figcaption></figure><figure><img src="assets/foto-analise-dados.jpg" alt="Painel de análise de dados em tablet e celular"><figcaption>Tabulando os resultados</figcaption></figure></div>' : '')+'</div></div>'+
     '<div class="aviso">As compras serão liberadas em breve. Nenhum pagamento é feito nesta página.</div>'+
     '<article class="doc">'+(DATA.prodDetail[String(p.id)]||'')+'</article>'+
     '<div class="aviso">As compras serão liberadas em breve. Nenhum pagamento é feito nesta página.</div>';
