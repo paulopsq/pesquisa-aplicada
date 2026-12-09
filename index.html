@@ -95,10 +95,10 @@ section.page.active{display:block}
 input[type="search"],input[type="text"],input[type="number"],select,textarea{font-family:inherit;font-size:1rem;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}
 input[type="search"]{flex:1;min-width:220px}
 .tec-group{margin:26px 0 8px}
-.tec-list{display:grid;grid-template-columns:1fr;gap:10px}
+.tec-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tec-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 .tec-item h3{font-size:1.05rem;margin:0 0 6px}
-.tec-item a{font-weight:700;text-decoration:none}
+.tec-item a{display:block;font-weight:700;text-decoration:none}
 .tec-item a:hover{text-decoration:underline}
 article.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
 article.doc h3{margin-top:26px;color:var(--teal);font-family:Verdana,sans-serif;font-size:1.12rem}
@@ -130,7 +130,7 @@ code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:.9em
 .tool-cat{margin:22px 0 6px}
 .tool-cat h3{font-size:1.05rem;font-family:Verdana,sans-serif;color:var(--teal)}
 @media (prefers-color-scheme: dark){ .tool-cat h3{color:#9fd4cd} }
-.tool-links{display:flex;flex-direction:column;gap:6px}
+.tool-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .tool-links button{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:.9rem;cursor:pointer;font-family:inherit;min-height:40px;text-align:left}
 .tool-links button:hover{border-color:var(--gold)}
 .tool-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
@@ -260,7 +260,7 @@ footer p{color:#d7e4e2;margin:10px 0 0}
   <div class="wrap">
     <div class="sec-head">
       <h1>Técnicas de pesquisa</h1>
-      <p>São 52 técnicas com página completa, organizadas em quatro grupos: quantitativas, qualitativas, experimentais e avançadas, e inteligência de mercado e pesquisa digital. Use a busca para encontrar uma técnica pelo nome.</p>
+      <p>São 52 técnicas com página completa, em ordem alfabética. Use a busca para encontrar uma técnica pelo nome.</p>
     </div>
     <div class="tec-tools">
       <input type="search" id="tec-search" placeholder="Buscar técnica pelo nome — ex.: grupo focal" aria-label="Buscar técnica pelo nome">
@@ -391,29 +391,21 @@ window.addEventListener('hashchange', route);
 
 /* ---------- técnicas ---------- */
 (function(){
-  var groups = {};
-  DATA.tecnicas.forEach(function(t){ (groups[t.tipo]=groups[t.tipo]||[]).push(t); });
-  var order = ['Quantitativa','Qualitativa','Experimental e avançada','Inteligência de mercado e pesquisa digital'];
   var host = document.getElementById('tec-groups');
-  order.forEach(function(g){
-    var div=document.createElement('div'); div.className='tec-group'; div.setAttribute('data-group',g);
-    div.innerHTML = '<h2>'+esc(g)+'</h2><div class="tec-list"></div>';
-    var list = div.querySelector('.tec-list');
-    (groups[g]||[]).forEach(function(t){
-      var item=document.createElement('div'); item.className='tec-item'; item.setAttribute('data-nome', norm(t.nome));
-      item.innerHTML = '<h3>'+esc(t.nome)+'</h3><a href="#tecnica/'+t.slug+'">Abrir a página completa →</a>';
-      list.appendChild(item);
-    });
-    host.appendChild(div);
+  var list = document.createElement('div'); list.className='tec-list'; host.appendChild(list);
+  var tecnicas = DATA.tecnicas.slice().sort(function(a,b){
+    var na=norm(a.nome), nb=norm(b.nome);
+    return na<nb?-1:na>nb?1:0;
+  });
+  tecnicas.forEach(function(t){
+    var item=document.createElement('div'); item.className='tec-item'; item.setAttribute('data-nome', norm(t.nome));
+    item.innerHTML = '<h3>'+esc(t.nome)+'</h3><span class="tag">'+esc(t.tipo)+'</span><a href="#tecnica/'+t.slug+'">Abrir a página completa →</a>';
+    list.appendChild(item);
   });
   document.getElementById('tec-search').addEventListener('input', function(){
     var q = norm(this.value.trim());
     document.querySelectorAll('#tec-groups .tec-item').forEach(function(it){
       it.style.display = (!q || it.getAttribute('data-nome').indexOf(q)>=0) ? '' : 'none';
-    });
-    document.querySelectorAll('#tec-groups .tec-group').forEach(function(g){
-      var vis = g.querySelectorAll('.tec-item:not([style*="none"])').length;
-      g.style.display = vis? '' : 'none';
     });
   });
 })();
@@ -617,7 +609,10 @@ var toolIndex={};
     var titulo = cat.numero? ('(' + cat.numero + ') ' + cat.nome) : cat.nome;
     sec.innerHTML='<h3>'+esc(titulo)+'</h3><div class="tool-links"></div>';
     var links=sec.querySelector('.tool-links');
-    cat.tools.forEach(function(t){
+    cat.tools.slice().sort(function(a,b){
+      var na=norm(a.nome), nb=norm(b.nome);
+      return na<nb?-1:na>nb?1:0;
+    }).forEach(function(t){
       var key=cat.nome+'||'+t.nome;
       toolIndex[key]={cat:cat,t:t};
       var b=document.createElement('button'); b.type='button'; b.textContent=t.nome;
