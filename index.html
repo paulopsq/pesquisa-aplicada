@@ -25,6 +25,11 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 
 h1{font-size:2rem}
 h2{font-size:1.55rem;color:var(--teal)}
 h2::after{content:"";display:block;width:64px;height:3px;background:var(--gold);margin-top:8px;border-radius:2px}
+.centro{text-align:center;margin-left:auto;margin-right:auto}
+h2.centro::after{margin-left:auto;margin-right:auto}
+.step,.step h3,.step p,.step .n{text-align:center}
+#pg-inicio .grid-cards .card p{text-align:justify}
+#pg-tecnica p,#pg-tecnica li,#pg-tecnica td,#pg-tecnica th{text-align:justify}
 h3{font-size:1.2rem}
 a{color:var(--teal)}
 @media (prefers-color-scheme: dark){ a{color:#7fc4bd} }
@@ -237,8 +242,8 @@ footer p{color:#d7e4e2;margin:10px 0 0}
     </div>
   </div>
   <div class="wrap">
-    <h2 style="margin-top:34px">Da informação à decisão</h2>
-    <p style="max-width:70ch;color:var(--ink-soft)">Toda pesquisa bem-feita percorre o mesmo caminho: começa em uma pergunta clara e termina em uma decisão acompanhada. Estes são os passos do fluxo.</p>
+    <h2 class="centro" style="margin-top:34px">Da informação à decisão</h2>
+    <p class="centro" style="max-width:70ch;color:var(--ink-soft)">Toda pesquisa bem-feita percorre o mesmo caminho: começa em uma pergunta clara e termina em uma decisão acompanhada. Estes são os passos do fluxo.</p>
     <div class="flow">
       <div class="step"><span class="n">1</span><h3>Pergunta e objetivo</h3><p>Defina o problema e a decisão que a pesquisa precisa apoiar.</p></div>
       <div class="step"><span class="n">2</span><h3>Planejamento</h3><p>Escolha a técnica, o público, a amostragem e o cronograma.</p></div>
@@ -248,8 +253,8 @@ footer p{color:#d7e4e2;margin:10px 0 0}
       <div class="step"><span class="n">6</span><h3>Decisão e monitoramento</h3><p>Decida, execute e meça de novo para acompanhar o efeito.</p></div>
     </div>
 
-    <h2>Não sabe qual técnica usar?</h2>
-    <p style="max-width:70ch;color:var(--ink-soft)">Responda ao seletor de metodologia: algumas perguntas sobre o seu objetivo e ele indica a técnica mais adequada ao caso.</p>
+    <h2 class="centro">Não sabe qual técnica usar?</h2>
+    <p class="centro" style="max-width:70ch;color:var(--ink-soft)">Responda ao seletor de metodologia: algumas perguntas sobre o seu objetivo e ele indica a técnica mais adequada ao caso.</p>
     <div class="quiz" id="quiz-home"></div>
 
     <h2>As 52 técnicas</h2>
