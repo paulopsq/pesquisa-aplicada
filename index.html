@@ -21,7 +21,7 @@ header{background:var(--header-bg);color:#fff;position:sticky;top:0;z-index:50;b
 nav.mainnav{display:flex;flex:1;flex-wrap:nowrap;gap:2px;align-items:center;justify-content:space-evenly}
 nav.mainnav a{color:#fff;text-decoration:none;font-weight:700;font-size:.98rem;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 nav.mainnav a:hover{background:var(--gold);color:#20301c}
-.header-btns{display:flex;gap:10px;flex-wrap:nowrap;flex-shrink:0}.header-btns .btn{white-space:nowrap}
+.header-btns{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:1}.header-btns .btn{white-space:normal}
 @media(max-width:1100px){.header-in{flex-wrap:wrap;gap:10px}.logo-img{width:220px}nav.mainnav{flex-wrap:wrap;justify-content:flex-start}.header-btns{flex-wrap:wrap}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:10px;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit}
 .btn-gold{background:var(--gold);color:#20301c}.btn-gold:hover{background:var(--gold-dark);color:#fff}
@@ -99,6 +99,7 @@ footer a{color:#d7e4e2}
       <a href="#planos">Planos</a>
     </nav>
     <div class="header-btns">
+      <a class="btn btn-outline" href="membros/">Já sou assinante</a>
       <span class="btn btn-gold">Assinaturas a partir de 15 de janeiro</span>
     </div>
   </div>
