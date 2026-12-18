@@ -9,12 +9,23 @@
 <input id="team-email" type="email" placeholder="E-mail do membro da equipe" style="width:min(320px,60%);padding:8px;border-radius:8px;border:0">
 <button id="team-add" style="width:auto;padding:8px 16px;background:#c98a2d">Adicionar</button>
 <span id="team-msg"></span><div id="team-list"></div></div>
+<div id="admin" style="display:none;background:#013b43;color:#fff;padding:14px 5%;font-family:system-ui">
+<h2 style="margin:4px 0">Administração — Pesquisa Aplicada</h2>
+<h3>Estatísticas do negócio</h3><div id="admin-stats">Carregando…</div>
+<h3>Estatísticas do Google (Search Console)</h3>
+<p style="margin:4px 0">Propriedade verificada em 18/12/2026. O Google não deixa embutir os números aqui sem login; os botões abrem o relatório oficial já na propriedade do site.</p>
+<p>
+<a target="_blank" rel="noopener" style="color:#ffd98a;margin-right:14px" href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fpesquisaaplicada.com.br%2F">Visão geral</a>
+<a target="_blank" rel="noopener" style="color:#ffd98a;margin-right:14px" href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fpesquisaaplicada.com.br%2F">Desempenho</a>
+<a target="_blank" rel="noopener" style="color:#ffd98a;margin-right:14px" href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fpesquisaaplicada.com.br%2F">Páginas indexadas</a>
+<a target="_blank" rel="noopener" style="color:#ffd98a" href="https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fpesquisaaplicada.com.br%2F">Sitemaps</a>
+</p></div>
 <iframe id="app" title="Conteúdo Pesquisa Aplicada"></iframe>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const SUPABASE_URL="PREENCHER_URL_SUPABASE", SUPABASE_ANON="PREENCHER_ANON_KEY";
+const SUPABASE_URL="https://vecknrndcjhoglhkbbdb.supabase.co", SUPABASE_ANON="PREENCHER_ANON_KEY";
 const $=id=>document.getElementById(id);
 const say=s=>$("msg").textContent=s;
-const CONFIGURED=!SUPABASE_URL.startsWith("PREENCHER");
+const CONFIGURED=!SUPABASE_ANON.startsWith("PREENCHER");
 const sb=CONFIGURED?supabase.createClient(SUPABASE_URL,SUPABASE_ANON):null;
 if(!CONFIGURED){["login","signup","reset"].forEach(id=>$(id).disabled=true);say("Área de membros em preparação. Assinaturas a partir de 15 de janeiro.");}
 async function openContent(){
@@ -25,6 +36,7 @@ async function openContent(){
   if(!r.ok||!j.url){say(j.error||"Assinatura não encontrada para este e-mail. Aguarde 15–20 min após o pagamento.");return;}
   $("box").style.display="none"; const f=$("app"); f.style.display="block"; f.src=j.url;
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
+  if(j.is_admin) loadAdmin(session);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
 $("signup").onclick=async()=>{const {error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("pass").value}); say(error?error.message:"Conta criada. Confirme pelo e-mail (veja o spam) e depois entre.");};
@@ -44,6 +56,21 @@ async function loadTeam(session){
     $("team-msg").textContent=ok?"Adicionado.":(j.error||"Não foi possível adicionar.");
     if(ok){$("team-email").value="";loadTeam(session);}
   };
+}
+
+async function loadAdmin(session){
+  $("admin").style.display="block";
+  const r=await fetch(SUPABASE_URL+"/functions/v1/admin-stats",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){$("admin-stats").textContent=j.error||"Estatísticas indisponíveis.";return;}
+  const max=Math.max(1,...(j.last14||[]).map(d=>d.count));
+  const bars=(j.last14||[]).map(d=>'<div title="'+d.day+': '+d.count+'" style="flex:1;background:#c98a2d;height:'+Math.max(4,Math.round(d.count/max*70))+'px"></div>').join("");
+  $("admin-stats").innerHTML=
+   "<p>Membros cadastrados: <b>"+j.members+"</b> · Assinantes ativos: <b>"+j.subscribers+"</b> "+
+   "(Estudante "+j.byPlan.estudante+" · Profissional "+j.byPlan.profissional+" · Empresarial "+j.byPlan.empresarial+")<br>"+
+   "Receita mensal das assinaturas ativas: <b>R$ "+Number(j.revenueMonthly).toFixed(2).replace(".",",")+"</b> · Membros de equipe: <b>"+j.teamMembers+"</b><br>"+
+   "Acessos ao conteúdo: <b>"+j.accessesTotal+"</b> no total · <b>"+j.accessesMonth+"</b> neste mês (admin não conta)</p>"+
+   '<p style="margin:4px 0">Acessos nos últimos 14 dias</p><div style="display:flex;gap:3px;align-items:flex-end;height:74px;max-width:560px">'+bars+"</div>";
 }
 if(CONFIGURED)openContent();
 </script></body></html>
