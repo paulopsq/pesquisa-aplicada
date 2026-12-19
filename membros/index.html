@@ -63,15 +63,22 @@ async function openContent(){
   try{
     const buf=await (await fetch(j.url)).arrayBuffer();
     let html=new TextDecoder("utf-8").decode(buf);
-    // Conteudo interno nao e a vitrine: sem botoes de assinar/entrar de novo.
-    html=html.replace(/<a class="btn btn-gold" href="#planos">Assinar<\/a>/g,"")
-             .replace(/<a class="btn btn-outline" href="#planos">Já sou assinante<\/a>/g,
-               '<span class="btn btn-gold">Área de assinantes — conteúdo completo liberado</span>');
+    // Conteudo interno nao e a vitrine: sem Assinar/Ja sou assinante/Planos
+    // (a secao Planos interna ainda traz precos antigos). Remocao robusta
+    // + CSS de garantia + faixa visivel de area de assinantes no topo.
+    html=html.replace(/<a\b[^>]*>\s*Assinar\s*<\/a>/g,"")
+             .replace(/<a\b[^>]*>\s*Já sou assinante\s*<\/a>/g,"")
+             .replace(/<a\b[^>]*href="#planos"[^>]*>[\s\S]*?<\/a>/g,"")
+             .replace("</head>",'<style>#pg-planos,a[href="#planos"]{display:none!important}</style></head>')
+             .replace("<body>",'<body><div style="background:#c98a2d;color:#013b43;font-weight:700;text-align:center;padding:10px 5%;font-family:system-ui">Área de assinantes — conteúdo completo liberado</div>');
     f.srcdoc=html;
   }catch(e){ f.src=j.url; }
   $("box").style.display="none"; f.style.display="block"; say("");
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
+  // Painel ADM: tenta sempre; admin-stats so responde para ADM e
+  // loadAdmin so exibe o painel se a resposta for ok.
   if(j.is_admin||await profileIsAdmin(session)) loadAdmin(session,true);
+  else loadAdmin(session,false);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
 $("signup").onclick=async()=>{
