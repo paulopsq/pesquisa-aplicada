@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesquisa Aplicada — Área de membros</title>
-<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f8f7;color:#123}main{max-width:430px;margin:8vh auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 4px 24px #0002}h1{color:#0d4f57;text-align:center}input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #bbb;box-sizing:border-box}button{background:#0d4f57;color:#fff;font-weight:700;border:0;cursor:pointer}.alt{background:#c98a2d}#msg{text-align:center;min-height:24px;font-weight:700;color:#0d4f57;background:#e8f3f1;border-radius:10px;padding:10px;display:none}iframe{width:100%;height:100vh;border:0;display:none}</style></head><body>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f8f7;color:#123}main{max-width:430px;margin:8vh auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 4px 24px #0002}h1{color:#0d4f57;text-align:center}input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #bbb;box-sizing:border-box}button{background:#0d4f57;color:#fff;font-weight:700;border:0;cursor:pointer}.alt{background:#c98a2d}#msg{text-align:center;min-height:24px;font-weight:700;color:#0d4f57;background:#e8f3f1;border-radius:10px;padding:10px;display:none}iframe{width:100%;height:100vh;border:0;display:none;vertical-align:top}</style></head><body>
 <main id="box"><h1>Pesquisa Aplicada</h1><p style="text-align:center">Área de assinantes. Use o mesmo e-mail do pagamento. Após pagar, a liberação leva de 15 a 20 minutos.</p>
 <input id="email" type="email" placeholder="E-mail" autocomplete="email"><input id="pass" type="password" placeholder="Senha (mínimo 8)" autocomplete="current-password">
 <button id="login">Entrar</button><button id="signup" class="alt">Criar conta de assinante</button><button id="reset" style="background:#678">Esqueci a senha</button><p id="msg"></p>
@@ -60,6 +60,17 @@ async function openContent(){
   // Busca o arquivo e injeta como srcdoc, que renderiza como pagina.
   say("Abrindo conteúdo…");
   const f=$("app");
+  // Nada fixo comendo a tela (Paulo, 18/12 22:14): o cabecalho interno
+  // era sticky e fica estatico no CSS injetado abaixo, rolando junto
+  // com faixa dourada e conteudo. O painel ADM acima do iframe tambem
+  // avanca para fora assim que a leitura comeca a rolar; voltando ao
+  // topo e rolando para cima, ele reaparece (scroll chaining).
+  f.onload=()=>{try{const w=f.contentWindow;
+    w.addEventListener("scroll",()=>{
+      if(w.scrollY>10&&window.scrollY<f.offsetTop)
+        window.scrollTo({top:f.offsetTop,behavior:"smooth"});
+    },{passive:true});
+  }catch(e){}};
   try{
     const buf=await (await fetch(j.url)).arrayBuffer();
     let html=new TextDecoder("utf-8").decode(buf);
@@ -69,7 +80,11 @@ async function openContent(){
     html=html.replace(/<a\b[^>]*>\s*Assinar\s*<\/a>/g,"")
              .replace(/<a\b[^>]*>\s*Já sou assinante\s*<\/a>/g,"")
              .replace(/<a\b[^>]*href="#planos"[^>]*>[\s\S]*?<\/a>/g,"")
-             .replace("</head>",'<style>#pg-planos,a[href="#planos"]{display:none!important}</style></head>')
+             .replace("</head>",'<style>#pg-planos,a[href="#planos"]{display:none!important}header{position:static!important;top:auto!important}#pg-questionario .wrap{display:flex;flex-direction:column}#pg-questionario #modelo001{order:9;margin-top:34px}</style></head>')
+             // Questionarios aparecendo (Paulo, 18/12 22:16): a Biblioteca
+             // (110 modelos) vem logo apos o titulo; o Modelo 001, que
+             // empurrava a grade para 2.200px abaixo, vai para o fim.
+             .replace("O Modelo 001 é a demonstração aberta do Kit Pesquisa de Satisfação. Abaixo dele, a Biblioteca reúne os 110 modelos de questionários, organizados em 12 segmentos, com 931 perguntas no total.","A Biblioteca reúne os 110 modelos de questionários, organizados em 12 segmentos, com 931 perguntas no total. Ao final da página está o Modelo 001, demonstração aberta do Kit Pesquisa de Satisfação.")
              .replace("<body>",'<body><div style="background:#c98a2d;color:#013b43;font-weight:700;text-align:center;padding:10px 5%;font-family:system-ui">Área de assinantes — conteúdo completo liberado</div>');
     // Blob URL (nao srcdoc): no srcdoc os links internos (#tecnicas,
     // #ferramentas etc.) resolvem contra a URL da pagina-mae e recarregam
