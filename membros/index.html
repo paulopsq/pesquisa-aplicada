@@ -62,11 +62,16 @@ async function openContent(){
   const f=$("app");
   try{
     const buf=await (await fetch(j.url)).arrayBuffer();
-    f.srcdoc=new TextDecoder("utf-8").decode(buf);
+    let html=new TextDecoder("utf-8").decode(buf);
+    // Conteudo interno nao e a vitrine: sem botoes de assinar/entrar de novo.
+    html=html.replace(/<a class="btn btn-gold" href="#planos">Assinar<\/a>/g,"")
+             .replace(/<a class="btn btn-outline" href="#planos">Já sou assinante<\/a>/g,
+               '<span class="btn btn-gold">Área de assinantes — conteúdo completo liberado</span>');
+    f.srcdoc=html;
   }catch(e){ f.src=j.url; }
   $("box").style.display="none"; f.style.display="block"; say("");
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
-  if(j.is_admin) loadAdmin(session,true);
+  if(j.is_admin||await profileIsAdmin(session)) loadAdmin(session,true);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
 $("signup").onclick=async()=>{
