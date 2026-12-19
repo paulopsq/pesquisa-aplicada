@@ -28,15 +28,36 @@ const say=s=>{const m=$("msg");m.textContent=s;m.style.display=s?"block":"none";
 const CONFIGURED=!SUPABASE_ANON.startsWith("PREENCHER");
 const sb=CONFIGURED?supabase.createClient(SUPABASE_URL,SUPABASE_ANON):null;
 if(!CONFIGURED){["login","signup","reset"].forEach(id=>$(id).disabled=true);say("Área de membros em preparação. Assinaturas a partir de 15 de janeiro.");}
+const friendlyError=e=>{const s=String(e||"");return (!s||/^[a-z0-9_]+$/.test(s))?"":s;};
+async function profileIsAdmin(session){
+  try{
+    const {data}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+    return !!(data&&(data.is_admin===true||data.role==="admin"));
+  }catch(e){return false;}
+}
 async function openContent(){
   const {data:{session}}=await sb.auth.getSession(); if(!session) return;
   say("Conferindo assinatura…");
-  const r=await fetch(SUPABASE_URL+"/functions/v1/open-content",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.url){say(j.error||"Assinatura não encontrada para este e-mail. Aguarde 15–20 min após o pagamento.");return;}
+  let r,j={};
+  try{
+    r=await fetch(SUPABASE_URL+"/functions/v1/open-content",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
+    j=await r.json().catch(()=>({}));
+  }catch(e){ j={}; }
+  if(!r||!r.ok||!j.url){
+    // ADM nunca fica preso na tela de login: se o conteudo ainda nao abriu
+    // (ex.: backend em ajuste), mostra o painel de estatisticas mesmo assim.
+    if(await profileIsAdmin(session)){
+      $("box").style.display="none"; loadAdmin(session,true);
+      say(""); return;
+    }
+    if(await loadAdmin(session,false)){ // admin-stats so responde para ADM
+      $("box").style.display="none"; say(""); return;
+    }
+    say(friendlyError(j.error)||"Assinatura não encontrada para este e-mail. Aguarde 15–20 min após o pagamento.");return;
+  }
   $("box").style.display="none"; const f=$("app"); f.style.display="block"; f.src=j.url;
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
-  if(j.is_admin) loadAdmin(session);
+  if(j.is_admin) loadAdmin(session,true);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
 $("signup").onclick=async()=>{
@@ -59,29 +80,38 @@ async function teamCall(session,method,email){
 async function loadTeam(session){
   const {j}=await teamCall(session,"GET");
   const ms=j.members||[];
-  $("team-info").textContent="— "+(ms.length+1)+" de "+(j.seats||5)+" acessos usados. O membro cria a conta com o e-mail adicionado.";
+  $("team-info").textContent="— "+(ms.length+1)+" de "+(j.seats||4)+" acessos usados. O membro cria a conta com o e-mail adicionado.";
   $("team-list").innerHTML=ms.map(m=>'<span style="margin-right:14px">'+m+' <button data-rm="'+m+'" style="width:auto;padding:2px 10px;background:#a33">remover</button></span>').join("");
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{await teamCall(session,"DELETE",b.dataset.rm);loadTeam(session);});
   $("team-add").onclick=async()=>{
     const {ok,j}=await teamCall(session,"POST",$("team-email").value.trim());
-    $("team-msg").textContent=ok?"Adicionado.":(j.error||"Não foi possível adicionar.");
+    $("team-msg").textContent=ok?"Adicionado.":(friendlyError(j.error)||"Não foi possível adicionar.");
     if(ok){$("team-email").value="";loadTeam(session);}
   };
 }
 
-async function loadAdmin(session){
+async function loadAdmin(session,forceShow){
+  if(forceShow)$("admin").style.display="block";
+  let r,j={};
+  try{
+    r=await fetch(SUPABASE_URL+"/functions/v1/admin-stats",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
+    j=await r.json().catch(()=>({}));
+  }catch(e){}
+  if(!r||!r.ok){
+    if(forceShow)$("admin-stats").textContent=friendlyError(j.error)||"Estatísticas do negócio indisponíveis agora. As do Google estão logo abaixo.";
+    return false;
+  }
   $("admin").style.display="block";
-  const r=await fetch(SUPABASE_URL+"/functions/v1/admin-stats",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){$("admin-stats").textContent=j.error||"Estatísticas indisponíveis.";return;}
+  const byPlan=j.byPlan||{};
   const max=Math.max(1,...(j.last14||[]).map(d=>d.count));
   const bars=(j.last14||[]).map(d=>'<div title="'+d.day+': '+d.count+'" style="flex:1;background:#c98a2d;height:'+Math.max(4,Math.round(d.count/max*70))+'px"></div>').join("");
   $("admin-stats").innerHTML=
-   "<p>Membros cadastrados: <b>"+j.members+"</b> · Assinantes ativos: <b>"+j.subscribers+"</b> "+
-   "(Estudante "+j.byPlan.estudante+" · Profissional "+j.byPlan.profissional+" · Empresarial "+j.byPlan.empresarial+")<br>"+
-   "Receita mensal das assinaturas ativas: <b>R$ "+Number(j.revenueMonthly).toFixed(2).replace(".",",")+"</b> · Membros de equipe: <b>"+j.teamMembers+"</b><br>"+
-   "Acessos ao conteúdo: <b>"+j.accessesTotal+"</b> no total · <b>"+j.accessesMonth+"</b> neste mês (admin não conta)</p>"+
+   "<p>Membros cadastrados: <b>"+(j.members??0)+"</b> · Assinantes ativos: <b>"+(j.subscribers??0)+"</b> "+
+   "(Estudante "+(byPlan.estudante||0)+" · Profissional "+(byPlan.profissional||0)+" · Empresarial "+(byPlan.empresarial||0)+")<br>"+
+   "Receita mensal das assinaturas ativas: <b>R$ "+Number(j.revenueMonthly||0).toFixed(2).replace(".",",")+"</b> · Membros de equipe: <b>"+(j.teamMembers??0)+"</b><br>"+
+   "Acessos ao conteúdo: <b>"+(j.accessesTotal??0)+"</b> no total · <b>"+(j.accessesMonth??0)+"</b> neste mês (admin não conta)</p>"+
    '<p style="margin:4px 0">Acessos nos últimos 14 dias</p><div style="display:flex;gap:3px;align-items:flex-end;height:74px;max-width:560px">'+bars+"</div>";
+  return true;
 }
 if(CONFIGURED)openContent();
 </script></body></html>
