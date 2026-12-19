@@ -71,7 +71,13 @@ async function openContent(){
              .replace(/<a\b[^>]*href="#planos"[^>]*>[\s\S]*?<\/a>/g,"")
              .replace("</head>",'<style>#pg-planos,a[href="#planos"]{display:none!important}</style></head>')
              .replace("<body>",'<body><div style="background:#c98a2d;color:#013b43;font-weight:700;text-align:center;padding:10px 5%;font-family:system-ui">Área de assinantes — conteúdo completo liberado</div>');
-    f.srcdoc=html;
+    // Blob URL (nao srcdoc): no srcdoc os links internos (#tecnicas,
+    // #ferramentas etc.) resolvem contra a URL da pagina-mae e recarregam
+    // a area de membros no Inicio - era o "clico e nao leva a lugar nenhum"
+    // do Paulo. Com blob:, a ancora e do proprio documento, o hashchange
+    // dispara e o roteador interno troca de pagina.
+    try{ f.src=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"})); }
+    catch(e2){ f.srcdoc=html; }
   }catch(e){ f.src=j.url; }
   $("box").style.display="none"; f.style.display="block"; say("");
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
