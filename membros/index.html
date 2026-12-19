@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesquisa Aplicada — Área de membros</title>
-<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f8f7;color:#123}main{max-width:430px;margin:8vh auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 4px 24px #0002}h1{color:#0d4f57;text-align:center}input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #bbb;box-sizing:border-box}button{background:#0d4f57;color:#fff;font-weight:700;border:0;cursor:pointer}.alt{background:#c98a2d}#msg{text-align:center;min-height:24px}iframe{width:100%;height:100vh;border:0;display:none}</style></head><body>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f8f7;color:#123}main{max-width:430px;margin:8vh auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 4px 24px #0002}h1{color:#0d4f57;text-align:center}input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #bbb;box-sizing:border-box}button{background:#0d4f57;color:#fff;font-weight:700;border:0;cursor:pointer}.alt{background:#c98a2d}#msg{text-align:center;min-height:24px;font-weight:700;color:#0d4f57;background:#e8f3f1;border-radius:10px;padding:10px;display:none}iframe{width:100%;height:100vh;border:0;display:none}</style></head><body>
 <main id="box"><h1>Pesquisa Aplicada</h1><p style="text-align:center">Área de assinantes. Use o mesmo e-mail do pagamento. Após pagar, a liberação leva de 15 a 20 minutos.</p>
 <input id="email" type="email" placeholder="E-mail" autocomplete="email"><input id="pass" type="password" placeholder="Senha (mínimo 8)" autocomplete="current-password">
 <button id="login">Entrar</button><button id="signup" class="alt">Criar conta de assinante</button><button id="reset" style="background:#678">Esqueci a senha</button><p id="msg"></p>
@@ -24,7 +24,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://vecknrndcjhoglhkbbdb.supabase.co", SUPABASE_ANON="sb_publishable_2Whxz6bIFlCjwOdldw2Xxw_zoozCIad";
 const $=id=>document.getElementById(id);
-const say=s=>$("msg").textContent=s;
+const say=s=>{const m=$("msg");m.textContent=s;m.style.display=s?"block":"none";if(s)m.scrollIntoView({behavior:"smooth",block:"center"});};
 const CONFIGURED=!SUPABASE_ANON.startsWith("PREENCHER");
 const sb=CONFIGURED?supabase.createClient(SUPABASE_URL,SUPABASE_ANON):null;
 if(!CONFIGURED){["login","signup","reset"].forEach(id=>$(id).disabled=true);say("Área de membros em preparação. Assinaturas a partir de 15 de janeiro.");}
@@ -39,7 +39,18 @@ async function openContent(){
   if(j.is_admin) loadAdmin(session);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
-$("signup").onclick=async()=>{const {error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("pass").value}); say(error?error.message:"Conta criada. Confirme pelo e-mail (veja o spam) e depois entre.");};
+$("signup").onclick=async()=>{
+  const email=$("email").value.trim(), password=$("pass").value;
+  if(!email||password.length<8){say("Preencha o e-mail e uma senha com pelo menos 8 caracteres.");return;}
+  $("signup").disabled=true; say("Criando sua conta…");
+  try{
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:"https://pesquisaaplicada.com.br/membros/"}});
+    if(error) say("Não foi possível criar: "+error.message);
+    else if(data.session){say("Conta criada. Entrando…");openContent();}
+    else say("Conta criada! Abra seu e-mail, clique no link de confirmação (veja também o spam) e depois volte aqui e toque em Entrar.");
+  }catch(e){say("Não foi possível criar agora. Confira a internet e tente de novo.");}
+  $("signup").disabled=false;
+};
 $("reset").onclick=async()=>{await sb.auth.resetPasswordForEmail($("email").value.trim(),{redirectTo:location.href}); say("Se houver conta, enviamos o link de recuperação.");};
 async function teamCall(session,method,email){
   const r=await fetch(SUPABASE_URL+"/functions/v1/team",{method,headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON,"Content-Type":"application/json"},body:email?JSON.stringify({email}):undefined});
