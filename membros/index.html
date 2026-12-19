@@ -55,7 +55,16 @@ async function openContent(){
     }
     say(friendlyError(j.error)||"Assinatura não encontrada para este e-mail. Aguarde 15–20 min após o pagamento.");return;
   }
-  $("box").style.display="none"; const f=$("app"); f.style.display="block"; f.src=j.url;
+  // O Storage do Supabase entrega .html como text/plain (anti-phishing):
+  // apontar o iframe para a URL assinada mostra o codigo cru na tela.
+  // Busca o arquivo e injeta como srcdoc, que renderiza como pagina.
+  say("Abrindo conteúdo…");
+  const f=$("app");
+  try{
+    const buf=await (await fetch(j.url)).arrayBuffer();
+    f.srcdoc=new TextDecoder("utf-8").decode(buf);
+  }catch(e){ f.src=j.url; }
+  $("box").style.display="none"; f.style.display="block"; say("");
   if(j.plan==="empresarial"&&j.owner){ $("team").style.display="block"; loadTeam(session); }
   if(j.is_admin) loadAdmin(session,true);
 }
