@@ -29,10 +29,14 @@ nav.mainnav a:hover{background:var(--gold);color:#20301c}
 .btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:var(--teal-deep)}
 .btn-aviso{background:var(--surface2);color:var(--teal);border:1px solid var(--gold);cursor:default;text-align:center}
 .header-btns .btn,.hero-btns .btn{white-space:normal;text-align:center}
-/* ferramenta-do-dia-2026-12-19 (Paulo, 19/12/2026): faixa fina na
-   barra fixa, abaixo do menu; icone dourado, nome, para que serve. */
-.ferramenta-dia{border-top:1px solid rgba(201,138,45,.45);background:linear-gradient(90deg,rgba(201,138,45,.16),rgba(201,138,45,.05) 55%,transparent)}
-.fd-in{width:min(1800px,100%);margin:0 auto;padding:7px clamp(16px,2.5vw,48px);display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:center;text-align:center}
+/* ferramenta-do-dia-2026-12-19 (Paulo, 19/12/2026): icone dourado,
+   nome, para que serve, com rotacao diaria pelas 144 ferramentas.
+   ferramenta-ao-lado-2026-12-19 (Paulo, 19/12/2026, com print): ao
+   lado do botao "Assinaturas a partir de 15 de janeiro", na mesma
+   linha dos botoes do topo, aproveitando o espaco verde a direita;
+   no tablet estreito/celular volta para baixo, em largura total. */
+.ferramenta-dia{flex:1 1 380px;min-width:0;border:1px solid rgba(201,138,45,.45);border-radius:12px;background:linear-gradient(90deg,rgba(201,138,45,.16),rgba(201,138,45,.05) 55%,transparent)}
+.fd-in{padding:7px 14px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:flex-start;text-align:left}
 .fd-icone{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--gold);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .fd-icone svg{width:19px;height:19px;stroke:#013b43;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fd-rotulo{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f3d9ae;white-space:nowrap}
@@ -41,7 +45,8 @@ nav.mainnav a:hover{background:var(--gold);color:#20301c}
 .fd-cat{color:#9fd4cd;font-size:.85rem;white-space:nowrap}
 .fd-link{color:#f3d9ae;font-weight:700;font-size:.88rem;text-decoration:none;white-space:nowrap}
 .fd-link:hover{text-decoration:underline}
-@media(max-width:640px){.fd-in{gap:5px 10px;padding-top:8px;padding-bottom:9px}.fd-serve{flex-basis:100%}}
+@media(max-width:1100px){.ferramenta-dia{order:4;flex-basis:100%}}
+@media(max-width:640px){.ferramenta-dia{flex-basis:100%}.fd-in{gap:5px 10px;padding-top:8px;padding-bottom:9px}.fd-serve{flex-basis:100%}}
 .hero{background:var(--teal);color:#fff;padding:44px 0 40px}
 .hero h1{font-size:2.3rem;max-width:22ch}
 .hero .slogan{font-size:1.25rem;color:#9fd4cd;margin:0 0 6px;font-family:Georgia,serif}
@@ -223,15 +228,15 @@ footer .logo-img{width:min(300px,72vw)}
       <a class="btn btn-outline" href="membros/">Já sou assinante</a>
       <span class="btn btn-gold">Assinaturas a partir de 15 de janeiro</span>
     </div>
-  </div>
-  <div class="ferramenta-dia" aria-label="Ferramenta do dia">
-    <div class="fd-in">
-      <span class="fd-icone" id="fd-icone" aria-hidden="true"></span>
-      <span class="fd-rotulo">Ferramenta do dia</span>
-      <span class="fd-nome" id="fd-nome"></span>
-      <span class="fd-serve" id="fd-serve"></span>
-      <span class="fd-cat" id="fd-cat"></span>
-      <a class="fd-link" href="#ferramentas">Ver as 144 ferramentas →</a>
+    <div class="ferramenta-dia" aria-label="Ferramenta do dia">
+      <div class="fd-in">
+        <span class="fd-icone" id="fd-icone" aria-hidden="true"></span>
+        <span class="fd-rotulo">Ferramenta do dia</span>
+        <span class="fd-nome" id="fd-nome"></span>
+        <span class="fd-serve" id="fd-serve"></span>
+        <span class="fd-cat" id="fd-cat"></span>
+        <a class="fd-link" href="#ferramentas">Ver as 144 ferramentas →</a>
+      </div>
     </div>
   </div>
 </header>
