@@ -118,6 +118,56 @@ footer{background:var(--header-bg);color:#fff;padding:30px 0;text-align:center;m
 footer .logo-img{width:260px;margin:0 auto}
 footer p{color:#d7e4e2;margin:10px 0 0;text-align:center}
 footer a{color:#d7e4e2}
+
+/* ---------- responsivo-tela-inteira-2026-12-19 (Paulo, 19/12/2026) ----------
+   Tela inteira em qualquer aparelho: container fluido ate 1800px com
+   respiro proporcional, fonte/titulos fluidos, grades que refluem com
+   minmax(min(...)) (nunca estouram no celular), sem rolagem horizontal. */
+html{font-size:clamp(16px,15px + .18vw,17.5px)}
+html,body{overflow-x:clip}
+body{font-size:1rem;-webkit-text-size-adjust:100%}
+img,svg,canvas,video,iframe{max-width:100%}
+.wrap{width:min(1800px,100%);padding-left:clamp(16px,2.5vw,48px);padding-right:clamp(16px,2.5vw,48px)}
+.header-in{width:min(1800px,100%);max-width:none;padding-left:clamp(16px,2.5vw,48px);padding-right:clamp(16px,2.5vw,48px)}
+.logo-img{width:clamp(200px,18vw,280px)}
+h2{font-size:clamp(1.35rem,1.15rem + 1vw,1.9rem)}
+.hero{padding:clamp(28px,4vw,64px) 0 clamp(24px,3.5vw,56px)}
+.hero h1{font-size:clamp(1.9rem,1.4rem + 2.2vw,3rem)}
+.hero-top{gap:clamp(20px,3vw,48px)}
+.hero-fotos img{height:clamp(140px,15vw,300px)}
+.counters{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.flow{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.grid-cards,.grid,.cards{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:clamp(12px,1.6vw,22px)}
+.plans{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),440px));justify-content:center}
+.foto-faixa{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.foto-faixa img{height:clamp(160px,16vw,280px)}
+.produto-detalhe{max-width:min(900px,100%);padding:clamp(18px,3vw,36px)}
+.pd-arquivos li{overflow-wrap:anywhere}
+footer .logo-img{width:min(300px,72vw)}
+@media(max-width:1100px){
+  .header-in{gap:8px 16px}
+  nav.mainnav{order:3;flex-basis:100%;flex-wrap:wrap;justify-content:flex-start}
+  .header-btns{margin-left:auto}
+  section[id],.calc-card{scroll-margin-top:150px}
+}
+@media(max-width:800px){
+  .hero-fotos img{height:clamp(130px,32vw,220px)}
+}
+@media(max-width:640px){
+  header{position:static}
+  section[id],.calc-card{scroll-margin-top:16px}
+  .logo-img{width:min(200px,62vw)}
+  .header-btns{flex-basis:100%;margin-left:0}
+  .header-btns .btn{flex:1 1 0;padding:10px 8px}
+  nav.mainnav a{padding:8px 10px;font-size:.95rem}
+  section{padding:24px 0 8px}
+  .counters{gap:8px}.counter{padding:12px}
+  .card{padding:16px}
+  .pd-acoes .btn{flex:1 1 100%}
+}
+.calc-grid{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:clamp(12px,1.6vw,22px)}
+.calc-card{padding:clamp(16px,2vw,26px)}
+.calc-result{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
