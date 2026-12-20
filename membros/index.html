@@ -22,9 +22,9 @@
 <button id="team-add" style="width:auto;padding:8px 16px;background:#c98a2d">Adicionar</button>
 <span id="team-msg"></span><div id="team-list"></div></div>
 <div id="admin" style="display:none;background:#013b43;color:#fff;padding:14px clamp(12px,2.5vw,40px);font-family:system-ui">
-<h2 style="margin:4px 0">Administração — Pesquisa Aplicada</h2>
-<h3>Estatísticas do negócio</h3><div id="admin-stats">Carregando…</div>
-<h3>Estatísticas do Google (Search Console)</h3>
+<h2 style="margin:4px 0;font-size:2rem">Administração — Pesquisa Aplicada</h2>
+<h3 style="font-size:1.55rem">Estatísticas do negócio</h3><div id="admin-stats">Carregando…</div>
+<h3 style="font-size:1.55rem">Estatísticas do Google (Search Console)</h3>
 <p style="margin:4px 0">Propriedade verificada em 18/12/2026. O Google não deixa embutir os números aqui sem login; os botões abrem o relatório oficial já na propriedade do site.</p>
 <p>
 <a target="_blank" rel="noopener" style="color:#ffd98a;margin-right:14px" href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fpesquisaaplicada.com.br%2F">Visão geral</a>
@@ -190,15 +190,33 @@ async function loadAdmin(session,forceShow){
     if(forceShow)$("admin-stats").textContent=friendlyError(j.error)||"Estatísticas do negócio indisponíveis agora. As do Google estão logo abaixo.";
     return false;
   }
-  const byPlan=j.byPlan||{};
-  const max=Math.max(1,...(j.last14||[]).map(d=>d.count));
-  const bars=(j.last14||[]).map(d=>'<div title="'+d.day+': '+d.count+'" style="flex:1;background:#c98a2d;height:'+Math.max(4,Math.round(d.count/max*70))+'px"></div>').join("");
+  /*admin-graficos:inicio*/
+  const num=v=>{const n=Number(v&&typeof v==="object"?(v.total??v.count):v);return Number.isFinite(n)?n:0;};
+  const byPlan=j.byPlan||(j.subscribers&&typeof j.subscribers==="object"?j.subscribers:{});
+  const planos=[["Estudante",num(byPlan.estudante),59.90,"#ffd98a"],["Profissional",num(byPlan.profissional),149.90,"#c98a2d"],["Empresarial",num(byPlan.empresarial),349.90,"#7fd1c0"]];
+  const somaPlanos=planos.reduce((s,p)=>s+p[1],0);
+  const assinantes=(typeof j.subscribers==="number"&&j.subscribers>0)?j.subscribers:(num(j.subscribers)||somaPlanos);
+  const reais=v=>"R$ "+num(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const linha=(rotulo,valor)=>'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 2px;border-bottom:1px solid #ffffff2e;font-size:1.3rem"><span>'+rotulo+'</span><b style="font-size:1.7rem;color:#ffd98a;white-space:nowrap">'+valor+"</b></div>";
+  const barrasH=(itens,fmt)=>{const m=Math.max(1,...itens.map(i=>i[1]));return itens.map(i=>'<div style="display:flex;align-items:center;gap:12px;margin:8px 0;font-size:1.15rem"><span style="width:140px;flex:none">'+i[0]+'</span><div style="flex:1;min-width:0;background:#ffffff22;border-radius:8px;height:28px"><div style="width:'+Math.max(i[1]?4:0,Math.round(i[1]/m*100))+'%;background:'+i[2]+';border-radius:8px;height:28px"></div></div><b style="min-width:86px;text-align:right;font-size:1.25rem">'+fmt(i[1])+"</b></div>").join("");};
+  const titulo=t=>'<h4 style="font-size:1.4rem;margin:28px 0 8px">'+t+"</h4>";
+  const dias=j.last14||[];
+  const maxDia=Math.max(1,...dias.map(d=>num(d.count)));
+  const barrasDias=dias.map(d=>{const c=num(d.count);const rotulo=String(d.day||"").slice(8,10)+"/"+String(d.day||"").slice(5,7);return '<div title="'+d.day+": "+c+'" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:190px"><b style="font-size:1rem">'+c+'</b><div style="width:78%;background:#c98a2d;border-radius:6px 6px 0 0;height:'+Math.max(4,Math.round(c/maxDia*140))+'px"></div><span style="font-size:.78rem;margin-top:5px">'+rotulo+"</span></div>";}).join("");
   $("admin-stats").innerHTML=
-   "<p>Membros cadastrados: <b>"+(j.members??0)+"</b> · Assinantes ativos: <b>"+(j.subscribers??0)+"</b> "+
-   "(Estudante "+(byPlan.estudante||0)+" · Profissional "+(byPlan.profissional||0)+" · Empresarial "+(byPlan.empresarial||0)+")<br>"+
-   "Receita mensal das assinaturas ativas: <b>R$ "+Number(j.revenueMonthly||0).toFixed(2).replace(".",",")+"</b> · Membros de equipe: <b>"+(j.teamMembers??0)+"</b><br>"+
-   "Acessos ao conteúdo: <b>"+(j.accessesTotal??0)+"</b> no total · <b>"+(j.accessesMonth??0)+"</b> neste mês (admin não conta)</p>"+
-   '<p style="margin:4px 0">Acessos nos últimos 14 dias</p><div style="display:flex;gap:3px;align-items:flex-end;height:74px;max-width:min(900px,100%)">'+bars+"</div>";
+   '<div style="max-width:980px">'+
+   linha("Membros cadastrados",num(j.members))+
+   linha("Assinantes ativos",assinantes)+
+   linha("Receita mensal das assinaturas ativas",reais(j.revenueMonthly))+
+   linha("Membros de equipe",num(j.teamMembers))+
+   linha("Acessos ao conteúdo (total)",num(j.accessesTotal))+
+   linha("Acessos neste mês (admin não conta)",num(j.accessesMonth))+
+   titulo("Assinantes por plano")+barrasH(planos.map(p=>[p[0],p[1],p[3]]),v=>v)+
+   titulo("Receita mensal por plano")+barrasH(planos.map(p=>[p[0],Math.round(p[1]*p[2]*100)/100,p[3]]),reais)+
+   titulo("Acessos nos últimos 14 dias")+
+   (dias.length?'<div style="display:flex;gap:4px;align-items:flex-end;border-bottom:2px solid #ffffff55;padding-bottom:2px">'+barrasDias+"</div>":"<p style=\"font-size:1.2rem\">Ainda sem acessos registrados.</p>")+
+   "</div>";
+  /*admin-graficos:fim*/
   return true;
 }
 if(CONFIGURED)openContent();
