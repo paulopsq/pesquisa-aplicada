@@ -206,6 +206,13 @@ footer .logo-img{width:min(300px,72vw)}
    mesma linha em tela larga; 1 coluna centralizada no estreito. */
 .plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1320px;margin:0 auto}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,520px);justify-content:center}}
+/* ancora-abaixo-header-2026-12-19 (Paulo, 19/12/2026): rolagem ate
+   Inicio e demais ancoras para ABAIXO do cabecalho fixo, na altura
+   real dele (--header-h medido por JS; fallback sem JS). */
+html{scroll-padding-top:calc(var(--header-h,200px) + 12px)}
+section[id],.calc-card,[id]{scroll-margin-top:0}
+@media(max-width:1100px){html{scroll-padding-top:calc(var(--header-h,250px) + 12px)}}
+@media(max-width:640px){html{scroll-padding-top:16px}}
 </style>
 </head>
 <body>
@@ -584,5 +591,8 @@ var PRODUTOS_LOJA=[{"nome": "Banco com 1.000 perguntas", "preco": "R$ 197,00", "
 })();
 </script>
 
+<script>/* ancora-abaixo-header-2026-12-19: mede a altura real do
+   cabecalho fixo e alimenta --header-h (scroll-padding-top). */
+(function(){var h=document.querySelector('header');if(!h)return;function m(){document.documentElement.style.setProperty('--header-h',h.offsetHeight+'px')}m();window.addEventListener('resize',m);window.addEventListener('load',m);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(m);})();</script>
 </body>
 </html>
