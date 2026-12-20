@@ -214,6 +214,11 @@ footer .logo-img{width:min(300px,72vw)}
   .hero-btns{flex-direction:column;align-items:center}
   .hero-btns .btn{flex:none;width:min(420px,100%)}
 }
+/* planos-lado-a-lado-2026-12-19 (Paulo, 19/12/2026): os 3 planos
+   (Estudante/Profissional/Empresarial) um ao lado do outro, na
+   mesma linha em tela larga; 1 coluna centralizada no estreito. */
+.plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1320px;margin:0 auto}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,520px);justify-content:center}}
 </style>
 </head>
 <body>
