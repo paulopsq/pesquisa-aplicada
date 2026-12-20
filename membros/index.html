@@ -111,7 +111,7 @@ async function openContent(){
   // Painel ADM: tenta sempre; admin-stats so responde para ADM e
   // loadAdmin so exibe o painel se a resposta for ok.
   const adm=!!(j.is_admin||await profileIsAdmin(session));
-  if(adm) loadAdmin(session,false);
+  if(adm) loadAdmin(session,true);
   enterAreas(adm);
 }
 $("login").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value}); error?say("E-mail ou senha incorretos."):openContent();};
@@ -146,7 +146,7 @@ async function loadTeam(session){
 }
 
 
-let isAdminUser=false, portalReady=false;
+let isAdminUser=false, portalReady=false, adminStatsAt=0;
 /* responsivo-tela-inteira-2026-12-19: iframe do Portal ocupa a tela
    inteira abaixo das barras (topnav + equipe), sem rolagem dupla. */
 function fitApp(){
@@ -168,6 +168,9 @@ function showArea(a){
   $("team").style.display=(a==="portal"&&$("team").dataset.on==="1")?"block":"none";
   $("loja-wrap").style.display=a==="loja"?"block":"none";
   $("admin").style.display=a==="admin"?"block":"none";
+  if(a==="admin"&&isAdminUser&&Date.now()-adminStatsAt>60000&&sb){
+    sb.auth.getSession().then(({data:{session}})=>{if(session)loadAdmin(session,true);}).catch(()=>{});
+  }
   fitApp();
   window.scrollTo(0,0);
 }
@@ -180,16 +183,33 @@ function enterAreas(admin){
   showArea(admin&&!portalReady?"admin":"portal");
 }
 async function loadAdmin(session,forceShow){
-  
+  /*admin-carregando:inicio*/
+  // Paulo, 20/12/2026: "Carregando..." para sempre. A falha era engolida
+  // (forceShow=false no caminho normal), sem timeout/retry/recarga na aba.
   let r,j={};
-  try{
-    r=await fetch(SUPABASE_URL+"/functions/v1/admin-stats",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON}});
-    j=await r.json().catch(()=>({}));
-  }catch(e){}
+  const mostrarErro=()=>{
+    const el=$("admin-stats");
+    el.innerHTML='<p style="font-size:1.2rem">'+(friendlyError(j.error)||"Estatísticas do negócio indisponíveis agora. As do Google estão logo abaixo.")+"</p>"
+      +'<button id="admin-retry" style="width:auto;padding:10px 22px;background:#c98a2d;color:#013b43;font-weight:700;border:0;border-radius:10px;cursor:pointer">Tentar de novo</button>';
+    const b=$("admin-retry");
+    if(b)b.onclick=async()=>{el.textContent="Carregando…";try{const {data:{session:s2}}=await sb.auth.getSession();loadAdmin(s2||session,true);}catch(e){loadAdmin(session,true);}};
+  };
+  for(let tentativa=0;tentativa<2&&(!r||!r.ok);tentativa++){
+    try{
+      const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+      const timer=ctrl?setTimeout(()=>ctrl.abort(),15000):null;
+      r=await fetch(SUPABASE_URL+"/functions/v1/admin-stats",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_ANON},signal:ctrl?ctrl.signal:undefined});
+      if(timer)clearTimeout(timer);
+      j=await r.json().catch(()=>({}));
+    }catch(e){ r=null; }
+    if((!r||!r.ok)&&tentativa===0)await new Promise(res=>setTimeout(res,1200));
+  }
   if(!r||!r.ok){
-    if(forceShow)$("admin-stats").textContent=friendlyError(j.error)||"Estatísticas do negócio indisponíveis agora. As do Google estão logo abaixo.";
+    if(forceShow||(typeof isAdminUser!=="undefined"&&isAdminUser))mostrarErro();
     return false;
   }
+  if(typeof adminStatsAt!=="undefined")adminStatsAt=Date.now();
+  /*admin-carregando:fim*/
   /*admin-graficos:inicio*/
   const num=v=>{const n=Number(v&&typeof v==="object"?(v.total??v.count):v);return Number.isFinite(n)?n:0;};
   const byPlan=j.byPlan||(j.subscribers&&typeof j.subscribers==="object"?j.subscribers:{});
