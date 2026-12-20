@@ -23,7 +23,7 @@
 <span id="team-msg"></span><div id="team-list"></div></div>
 <div id="admin" style="display:none;background:#013b43;color:#fff;padding:14px clamp(12px,2.5vw,40px);font-family:system-ui">
 <h2 style="margin:4px 0;font-size:2rem">Administração — Pesquisa Aplicada</h2>
-<h3 style="font-size:1.55rem">Estatísticas do negócio</h3><div id="admin-stats">Carregando…</div>
+<h3 style="font-size:1.55rem">Estatísticas do negócio</h3><div id="admin-stats">Carregando…</div> <h3 style="font-size:1.55rem">Estatísticas da loja</h3><div id="loja-stats">Carregando…</div>
 <h3 style="font-size:1.55rem">Estatísticas do Google (Search Console)</h3>
 <p style="margin:4px 0">Propriedade verificada em 18/12/2026. O Google não deixa embutir os números aqui sem login; os botões abrem o relatório oficial já na propriedade do site.</p>
 <p>
@@ -191,6 +191,7 @@ async function loadAdmin(session,forceShow){
     const el=$("admin-stats");
     el.innerHTML='<p style="font-size:1.2rem">'+(friendlyError(j.error)||"Estatísticas do negócio indisponíveis agora. As do Google estão logo abaixo.")+"</p>"
       +'<button id="admin-retry" style="width:auto;padding:10px 22px;background:#c98a2d;color:#013b43;font-weight:700;border:0;border-radius:10px;cursor:pointer">Tentar de novo</button>';
+    const elLoja=$("loja-stats");if(elLoja)elLoja.innerHTML='<p style="font-size:1.2rem">Estatísticas da loja indisponíveis agora.</p>';
     const b=$("admin-retry");
     if(b)b.onclick=async()=>{el.textContent="Carregando…";try{const {data:{session:s2}}=await sb.auth.getSession();loadAdmin(s2||session,true);}catch(e){loadAdmin(session,true);}};
   };
@@ -237,6 +238,32 @@ async function loadAdmin(session,forceShow){
    (dias.length?'<div style="display:flex;gap:4px;align-items:flex-end;border-bottom:2px solid #ffffff55;padding-bottom:2px">'+barrasDias+"</div>":"<p style=\"font-size:1.2rem\">Ainda sem acessos registrados.</p>")+
    "</div>";
   /*admin-graficos:fim*/
+  /*admin-loja:inicio*/
+  // Estatisticas da loja (Paulo, 20/12/2026): itens que mais saem e
+  // quanto se gerou. j.loja vem da admin-stats (loja_sales); sem vendas
+  // ou funcao antiga, zeros claros.
+  const escL=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const loja=j.loja||{};
+  const itensLoja=(Array.isArray(loja.items)?loja.items:[])
+    .map(i=>({name:String(i.name||i.slug||"Item"),quantity:num(i.quantity),revenue:num(i.revenue)}))
+    .filter(i=>i.quantity>0)
+    .sort((a,b)=>b.quantity-a.quantity||b.revenue-a.revenue);
+  const coresLoja=["#ffd98a","#c98a2d","#7fd1c0"];
+  const linhaItem=(i,idx)=>'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid #ffffff2e;font-size:1.3rem"><span>'+(idx+1)+". "+escL(i.name)+'</span><b style="font-size:1.7rem;color:#ffd98a;white-space:nowrap">'+i.quantity+(i.quantity===1?" vendido":" vendidos")+" · "+reais(i.revenue)+"</b></div>";
+  const elLoja=$("loja-stats");
+  if(elLoja)elLoja.innerHTML=
+   '<div style="max-width:980px">'+
+   linha("Itens vendidos (total)",num(loja.itemsSold))+
+   linha("Receita total da loja",reais(loja.revenue))+
+   linha("Receita da loja neste mês",reais(loja.revenueMonth))+
+   linha("Ticket médio por venda",reais(loja.ticket))+
+   titulo("Itens que mais saem")+
+   (itensLoja.length
+     ? barrasH(itensLoja.slice(0,10).map((i,idx)=>[escL(i.name),i.quantity,coresLoja[idx%3]]),v=>v)
+       + itensLoja.map(linhaItem).join("")
+     : '<p style="font-size:1.2rem">Ainda sem vendas registradas. Quando a loja vender, os itens que mais saem e a receita de cada um aparecem aqui.</p>')+
+   "</div>";
+  /*admin-loja:fim*/
   return true;
 }
 if(CONFIGURED)openContent();
