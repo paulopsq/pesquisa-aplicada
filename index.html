@@ -57,11 +57,13 @@ section{padding:34px 0 10px}
 .sec-head{margin-bottom:18px;text-align:center}
 .sec-head h2::after{margin-left:auto;margin-right:auto}
 .sec-head p{max-width:70ch;color:var(--ink-soft);margin-left:auto;margin-right:auto;text-align:center}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
-.step{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:16px;text-align:center}
+/* etapas-sem-vazar-2026-12-19 (Paulo, 19/12/2026): nenhum texto sai
+   do card das etapas, em qualquer largura. */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:18px 0}
+.step{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:16px 10px;text-align:center;min-width:0;overflow-wrap:break-word}
 .step .n{font-family:Georgia,serif;font-size:1.5rem;color:var(--gold);display:block}
-.step h3{font-size:1.05rem;margin:6px 0 4px;font-family:Verdana,sans-serif}
-.step p{margin:0;font-size:.92rem;color:var(--ink-soft)}
+.step h3{font-size:clamp(.85rem,1.15vw,1rem);line-height:1.25;margin:6px 0 4px;font-family:Verdana,sans-serif;overflow-wrap:break-word;hyphens:auto}
+.step p{margin:0;font-size:.92rem;color:var(--ink-soft);overflow-wrap:break-word;hyphens:auto}
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
 .card h3{font-size:1.08rem}.card p{color:var(--ink-soft);font-size:.95rem}
