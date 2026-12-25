@@ -234,7 +234,19 @@ section[id],.calc-card,[id]{scroll-margin-top:0}
 @media(max-width:900px){.seg-matriz-vitrine{grid-template-columns:repeat(3,1fr)}.seg-matriz-4-vitrine{grid-template-columns:repeat(3,1fr)}.seg-matriz-tec-vitrine{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.seg-matriz-vitrine,.seg-matriz-4-vitrine{grid-template-columns:repeat(2,1fr);gap:8px}.seg-chip-vitrine{font-size:.92rem;padding:10px 6px;min-height:56px}}
 </style>
-<style>.lang-switch{display:inline-flex;border:1px solid rgba(255,255,255,.55);border-radius:999px;overflow:hidden}.lang-switch a{color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}.lang-switch a.ativo{background:var(--gold);color:#20301c}</style><style>.frase-apresentacao{background:linear-gradient(160deg,var(--teal-dark),var(--teal));color:#fff;text-align:center;padding:40px 16px 44px;margin-top:30px}.frase-apresentacao .traco{width:64px;height:4px;background:var(--gold);border-radius:99px;margin:0 auto 20px}.frase-apresentacao .titulo{font-size:clamp(1.7rem,1.3rem + 2vw,2.6rem);font-weight:800;line-height:1.15;margin:0 auto 14px;max-width:24ch}.frase-apresentacao .texto{font-size:clamp(1.05rem,1rem + .6vw,1.35rem);line-height:1.45;color:#dce8e6;margin:0 auto;max-width:46ch}</style></head>
+<style>.lang-switch{display:inline-flex;border:1px solid rgba(255,255,255,.55);border-radius:999px;overflow:hidden}.lang-switch a{color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}.lang-switch a.ativo{background:var(--gold);color:#20301c}</style><style>.frase-apresentacao{background:linear-gradient(160deg,var(--teal-dark),var(--teal));color:#fff;text-align:center;padding:40px 16px 44px;margin-top:30px}.frase-apresentacao .traco{width:64px;height:4px;background:var(--gold);border-radius:99px;margin:0 auto 20px}.frase-apresentacao .titulo{font-size:clamp(1.7rem,1.3rem + 2vw,2.6rem);font-weight:800;line-height:1.15;margin:0 auto 14px;max-width:24ch}.frase-apresentacao .texto{font-size:clamp(1.05rem,1rem + .6vw,1.35rem);line-height:1.45;color:#dce8e6;margin:0 auto;max-width:46ch}</style><style>
+/* Paulo 25/12/2026: botoes flutuantes para voltar ao inicio da secao
+   (tecnicas, questionarios, ferramentas...) e ao inicio da pagina,
+   sem rolar a pagina inteira de volta. */
+.nav-flutuante{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px;padding:6px;background:rgba(1,59,67,.96);border:1px solid rgba(255,255,255,.35);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:calc(100vw - 20px)}
+.nav-flutuante.visivel{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.nav-flutuante a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:1rem;line-height:1.1;white-space:nowrap}
+.nav-flutuante a.voltar-secao{background:rgba(255,255,255,.14)}
+.nav-flutuante a.inicio-pagina{background:var(--gold);color:#20301c}
+.nav-flutuante a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:420px){.nav-flutuante a{padding:10px 13px;font-size:.95rem}}
+@media (prefers-reduced-motion:reduce){.nav-flutuante{transition:none}}
+</style></head>
 <body>
 <header>
   <div class="header-in">
@@ -847,6 +859,51 @@ var PRODUTOS_LOJA=[{"nome": "Banco com 6.728 perguntas", "preco": "R$ 197,00", "
       a.addEventListener("click",function(){ mostrarTecnica(a.getAttribute("data-abrir-tecnica")); });
     });
   }
+})();
+</script>
+
+<nav class="nav-flutuante" id="nav-flutuante" aria-label="Voltar">
+  <a class="voltar-secao" id="btn-voltar-secao" href="#tecnicas" aria-label="Voltar ao início da seção Técnicas">&#8617; T&eacute;cnicas</a>
+  <a class="inicio-pagina" href="#inicio" aria-label="Voltar ao início da página">&#8593; In&iacute;cio</a>
+</nav>
+<script>
+(function(){
+  var barra=document.getElementById("nav-flutuante");
+  var btn=document.getElementById("btn-voltar-secao");
+  if(!barra||!btn) return;
+  var secoes=[
+    ["tecnicas","T\u00e9cnicas"],
+    ["questionarios","Question\u00e1rios"],
+    ["ferramentas","Ferramentas"],
+    ["loja","Loja"],
+    ["planos","Planos"]
+  ].map(function(par){
+    return {el:document.getElementById(par[0]),id:par[0],rotulo:par[1]};
+  }).filter(function(s){return !!s.el;});
+  var atual=null;
+  function atualizar(){
+    barra.classList.toggle("visivel",window.scrollY>500);
+    var limite=window.scrollY+140;
+    var escolhida=secoes[0];
+    secoes.forEach(function(s){
+      var topo=s.el.getBoundingClientRect().top+window.scrollY;
+      if(topo<=limite) escolhida=s;
+    });
+    if(escolhida && escolhida!==atual){
+      atual=escolhida;
+      btn.setAttribute("href","#"+atual.id);
+      btn.setAttribute("aria-label","Voltar ao in\u00edcio da se\u00e7\u00e3o "+atual.rotulo);
+      btn.innerHTML="&#8617; "+atual.rotulo;
+    }
+  }
+  var pendente=false;
+  window.addEventListener("scroll",function(){
+    if(pendente) return;
+    pendente=true;
+    requestAnimationFrame(function(){pendente=false;atualizar();});
+  },{passive:true});
+  window.addEventListener("resize",atualizar);
+  atualizar();
 })();
 </script>
 </body>
