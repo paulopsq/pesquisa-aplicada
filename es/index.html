@@ -828,7 +828,7 @@ var PRODUTOS_LOJA=[{"nome": "Banco con 6.728 preguntas", "preco": "US$ 36,90", "
         b.classList.toggle("ativo",ativo);
         b.setAttribute("aria-pressed",ativo?"true":"false");
       });
-      var total=(valor==="Todos"&&rotulo==="ferramentas")?144:n;
+      var total=(valor==="Todos"&&rotulo==="herramientas")?144:n;
       status.textContent=(valor==="Todos"?"Todos":valor)+" — "+total+" "+rotulo+". El contenido completo está solo en el área de miembros.";
     }
     botoes.forEach(function(b){
@@ -848,7 +848,7 @@ var PRODUTOS_LOJA=[{"nome": "Banco con 6.728 preguntas", "preco": "US$ 36,90", "
   var mostrarTecnica=ligar("data-filtro-tecnica","#vitrine-tecnicas li[data-grupo]","tec-status-vitrine",
     "Haga clic en un grupo para ver sus técnicas. Las páginas completas están solo en el área de miembros.","técnicas");
   ligar("data-filtro-ferramenta",'#ferramentas h3.cat[data-categoria], #ferramentas ul.grid[data-categoria]',"ferr-status-vitrine",
-    "Haga clic en una categoría para ver sus herramientas. Las herramientas completas están solo en el área de miembros.","ferramentas");
+    "Haga clic en una categoría para ver sus herramientas. Las herramientas completas están solo en el área de miembros.","herramientas");
   if(mostrarTecnica){
     document.querySelectorAll("[data-abrir-tecnica]").forEach(function(a){
       a.addEventListener("click",function(){ mostrarTecnica(a.getAttribute("data-abrir-tecnica")); });
