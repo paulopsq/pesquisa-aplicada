@@ -39,7 +39,7 @@ const $=id=>document.getElementById(id);
 const say=s=>{const m=$("msg");m.textContent=s;m.style.display=s?"block":"none";if(s)m.scrollIntoView({behavior:"smooth",block:"center"});};
 const CONFIGURED=!SUPABASE_ANON.startsWith("PREENCHER");
 const sb=CONFIGURED?supabase.createClient(SUPABASE_URL,SUPABASE_ANON):null;
-if(!CONFIGURED){["login","signup","reset"].forEach(id=>$(id).disabled=true);say("Área de membros em preparação. Assinaturas a partir de 15 de janeiro.");}
+if(!CONFIGURED){["login","signup","reset"].forEach(id=>$(id).disabled=true);say("Área de membros em preparação. Assinaturas a partir de 1º de fevereiro.");}
 const friendlyError=e=>{const s=String(e||"");return (!s||/^[a-z0-9_]+$/.test(s))?"":s;};
 async function profileIsAdmin(session){
   try{
