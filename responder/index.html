@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pesquisa — Pesquisa Aplicada</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f8f7;color:#123}
+  header{background:#013b43;color:#fff;padding:14px clamp(12px,4vw,40px);font-weight:700}
+  header small{display:block;font-weight:400;color:#ffd98a}
+  main{max-width:720px;margin:24px auto 60px;background:#fff;padding:26px clamp(16px,4vw,34px);border-radius:18px;box-shadow:0 4px 24px #0002}
+  h1{color:#0d4f57;font-size:1.55rem;margin:4px 0 8px}
+  .desc{color:#456}
+  .pergunta{border-top:1px solid #e2ebe8;padding:18px 0}
+  .pergunta b{display:block;margin-bottom:10px}
+  .obrig{color:#a33}
+  label.opcao{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid #d7e4e1;border-radius:10px;margin:7px 0;cursor:pointer}
+  label.opcao:hover{border-color:#c98a2d}
+  textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bbb;box-sizing:border-box;font:inherit}
+  button{width:100%;padding:15px;margin-top:18px;border-radius:12px;border:0;background:#c98a2d;color:#013b43;font-weight:800;font-size:1.05rem;cursor:pointer}
+  button:disabled{opacity:.55}
+  #msg{display:none;font-weight:700;border-radius:10px;padding:11px 14px;margin:14px 0;background:#fdecea;color:#8c1d18}
+  .rodape{text-align:center;color:#678;font-size:.85rem;margin-top:22px}
+  .hp{position:absolute;left:-9999px;opacity:0}
+</style>
+</head>
+<body>
+<header>Pesquisa Aplicada<small>Da metodologia à inteligência de mercado</small></header>
+<main>
+  <div id="conteudo"><p>Carregando a pesquisa…</p></div>
+  <div id="msg"></div>
+  <p class="rodape">Suas respostas vão direto para quem criou esta pesquisa.<br>
+  Pesquisa Aplicada · pesquisaaplicada.com.br</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://vecknrndcjhoglhkbbdb.supabase.co";
+  var SUPABASE_ANON = "sb_publishable_2Whxz6bIFlCjwOdldw2Xxw_zoozCIad";
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("q") || "";
+  var lang = params.get("lang") === "es" ? "es" : "pt";
+  var T = lang === "es" ? {
+    carregando: "Cargando la encuesta…", naoEncontrada: "Encuesta no encontrada.",
+    encerrada: "Esta encuesta ya fue cerrada. ¡Gracias!",
+    enviar: "Enviar respuestas", enviando: "Enviando…",
+    obrigado: "¡Gracias por responder!", recebido: "Su respuesta fue recibida.",
+    faltou: "Responda la pregunta obligatoria: ",
+    erro: "No fue posible enviar ahora. Revise su conexión e inténtelo de nuevo.",
+    textoLivre: "Escriba su respuesta…"
+  } : {
+    carregando: "Carregando a pesquisa…", naoEncontrada: "Pesquisa não encontrada.",
+    encerrada: "Esta pesquisa já foi encerrada. Obrigado!",
+    enviar: "Enviar respostas", enviando: "Enviando…",
+    obrigado: "Obrigado por responder!", recebido: "Sua resposta foi recebida.",
+    faltou: "Responda a pergunta obrigatória: ",
+    erro: "Não foi possível enviar agora. Confira a internet e tente de novo.",
+    textoLivre: "Escreva sua resposta…"
+  };
+  if (lang === "es") document.documentElement.lang = "es";
+  var inicio = Date.now();
+  var questionario = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function mostrar(html) { $("conteudo").innerHTML = html; }
+  function erro(t) {
+    var m = $("msg");
+    m.textContent = t || "";
+    m.style.display = t ? "block" : "none";
+    if (t) m.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  async function carregar() {
+    mostrar("<p>" + T.carregando + "</p>");
+    if (!slug) { mostrar("<h1>" + T.naoEncontrada + "</h1>"); return; }
+    var r = await sb.rpc("coleta_publico", { p_slug: slug });
+    if (r.error || !r.data) { mostrar("<h1>" + T.naoEncontrada + "</h1>"); return; }
+    questionario = r.data;
+    if (questionario.status !== "aberta") {
+      mostrar("<h1>" + esc(questionario.titulo) + "</h1><p>" + T.encerrada + "</p>");
+      return;
+    }
+    document.title = questionario.titulo + " — Pesquisa Aplicada";
+    var html = "<h1>" + esc(questionario.titulo) + "</h1>";
+    if (questionario.descricao) html += '<p class="desc">' + esc(questionario.descricao) + "</p>";
+    html += '<input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off">';
+    (questionario.perguntas || []).forEach(function (p, i) {
+      html += '<div class="pergunta"><b>' + (i + 1) + ". " + esc(p.texto) +
+        (p.obrigatoria ? ' <span class="obrig">*</span>' : "") + "</b>";
+      if (p.tipo === "texto") {
+        html += '<textarea id="resp-' + p.id + '" rows="4" placeholder="' + T.textoLivre + '"></textarea>';
+      } else {
+        var inputType = p.tipo === "multipla" ? "checkbox" : "radio";
+        (p.opcoes || []).forEach(function (op) {
+          html += '<label class="opcao"><input type="' + inputType + '" name="resp-' + p.id +
+            '" value="' + esc(op) + '"><span>' + esc(op) + "</span></label>";
+        });
+      }
+      html += "</div>";
+    });
+    html += '<button id="enviar">' + T.enviar + "</button>";
+    mostrar(html);
+    $("enviar").onclick = enviar;
+  }
+
+  async function enviar() {
+    erro("");
+    if ($("hp") && $("hp").value) return; // robo
+    var respostas = {};
+    var perguntas = questionario.perguntas || [];
+    for (var i = 0; i < perguntas.length; i++) {
+      var p = perguntas[i], valor = null;
+      if (p.tipo === "texto") {
+        valor = $("resp-" + p.id).value.trim() || null;
+      } else if (p.tipo === "multipla") {
+        valor = Array.prototype.slice
+          .call(document.querySelectorAll('input[name="resp-' + p.id + '"]:checked'))
+          .map(function (el) { return el.value; });
+        if (!valor.length) valor = null;
+      } else {
+        var sel = document.querySelector('input[name="resp-' + p.id + '"]:checked');
+        valor = sel ? sel.value : null;
+      }
+      if (p.obrigatoria && (valor === null || valor === "")) {
+        erro(T.faltou + p.texto);
+        return;
+      }
+      if (valor !== null) respostas[p.id] = valor;
+    }
+    var btn = $("enviar");
+    btn.disabled = true;
+    btn.textContent = T.enviando;
+    // trava simples anti-robo: envio rapido demais espera completar 3s
+    var espera = 3000 - (Date.now() - inicio);
+    if (espera > 0) await new Promise(function (res) { setTimeout(res, espera); });
+    var r = await sb.from("coleta_respostas")
+      .insert({ questionario_id: questionario.id, respostas: respostas });
+    if (r.error) {
+      btn.disabled = false;
+      btn.textContent = T.enviar;
+      erro(T.erro);
+      return;
+    }
+    mostrar("<h1>" + T.obrigado + "</h1><p>" + T.recebido + "</p>");
+    window.scrollTo(0, 0);
+  }
+
+  carregar();
+})();
+</script>
+</body>
+</html>
